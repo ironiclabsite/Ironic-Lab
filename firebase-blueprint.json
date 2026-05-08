@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio project built by the team",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "logo": { "type": "string" },
+        "caseStudyLink": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "description", "image"]
+    },
+    "TeamMember": {
+      "title": "Team Member",
+      "description": "A member of the elite execution unit",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "bio": { "type": "string" },
+        "image": { "type": "string" },
+        "linkedin": { "type": "string" },
+        "twitter": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "bio", "image"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "A user with administrative privileges",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" }
+      },
+      "required": ["email"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A customer inquiry from the contact form",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message"]
+    },
+    "GalleryItem": {
+      "title": "Gallery Item",
+      "description": "An image item for the homepage gallery",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "image": { "type": "string" },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "1:1"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "image", "aspectRatio"]
+    }
+  },
+  "firestore": {
+    "projects": {
+      "schema": "Project",
+      "description": "Collection of featured projects"
+    },
+    "team": {
+      "schema": "TeamMember",
+      "description": "Collection of team members"
+    },
+    "admins": {
+      "schema": "Admin",
+      "description": "Registry of admin users"
+    },
+    "messages": {
+      "schema": "Message",
+      "description": "Collection of customer inquiries"
+    },
+    "gallery": {
+      "schema": "GalleryItem",
+      "description": "Collection of gallery images for homepage"
+    }
+  }
+}

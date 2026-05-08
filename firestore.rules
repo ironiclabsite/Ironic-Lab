@@ -1,0 +1,87 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Entity Validations ---
+
+    function isValidProject(data) {
+      return data.title is string && data.title.size() <= 100 &&
+             data.category is string && data.category.size() <= 50 &&
+             data.description is string && data.description.size() <= 2000 &&
+             data.image is string && data.image.size() <= 500 &&
+             (!('logo' in data) || (data.logo is string && data.logo.size() <= 500)) &&
+             (!('caseStudyLink' in data) || (data.caseStudyLink is string && data.caseStudyLink.size() <= 500));
+    }
+
+    function isValidTeamMember(data) {
+      return data.name is string && data.name.size() <= 100 &&
+             data.role is string && data.role.size() <= 100 &&
+             data.bio is string && data.bio.size() <= 1000 &&
+             data.image is string && data.image.size() <= 500 &&
+             (!('linkedin' in data) || (data.linkedin is string && data.linkedin.size() <= 500)) &&
+             (!('twitter' in data) || (data.twitter is string && data.twitter.size() <= 500));
+    }
+
+    function isValidGalleryItem(data) {
+      return data.title is string && data.title.size() <= 100 &&
+             data.image is string && data.image.size() <= 500 &&
+             data.aspectRatio is string && (data.aspectRatio == '16:9' || data.aspectRatio == '1:1');
+    }
+
+    // --- Collection Routes ---
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(request.resource.data);
+      allow update: if isAdmin() && isValidProject(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /team/{memberId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(memberId) && isValidTeamMember(request.resource.data);
+      allow update: if isAdmin() && isValidTeamMember(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidGalleryItem(request.resource.data);
+      allow update: if isAdmin() && isValidGalleryItem(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow write: if false; // Only manageable via Firebase Console or special script
+    }
+
+    match /messages/{messageId} {
+      allow create: if true; // Public contact form
+      allow read, delete: if isAdmin();
+      allow update: if false; // Messages are immutable
+    }
+  }
+}
